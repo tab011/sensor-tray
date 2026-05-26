@@ -27,6 +27,11 @@ CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / 
 CONFIG_PATH = CONFIG_DIR / "config.json"
 DEFAULTS = {"default_metric": "cpu_temp", "poll_interval_sec": 5}
 
+# Bundled symbolic icon — single-color, recolored by the shell to match the
+# rest of the top-bar iconography.
+ICON_DIR = Path(__file__).resolve().parent / "icons"
+ICON_NAME = "sensor-tray-symbolic"
+
 
 # ---------- sensor readers ----------------------------------------------------
 
@@ -239,9 +244,16 @@ class SensorTrayApp:
 
         self.indicator = AppIndicator3.Indicator.new(
             "sensor-tray",
-            "utilities-system-monitor-symbolic",
+            ICON_NAME,
             AppIndicator3.IndicatorCategory.HARDWARE,
         )
+        # Point at the bundled symbolic SVG so the shell can recolor it to
+        # match the rest of the top-bar icons regardless of icon theme.
+        try:
+            self.indicator.set_icon_theme_path(str(ICON_DIR))
+            self.indicator.set_icon_full(ICON_NAME, "sensor-tray")
+        except Exception:
+            pass
         self.indicator.set_status(AppIndicator3.IndicatorStatus.ACTIVE)
         self.indicator.set_label("…", "000°C")
 
