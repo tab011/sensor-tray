@@ -1,0 +1,21 @@
+---
+# Stand-alone playbook: ensure GNOME shows AppIndicator / KStatusNotifierItem
+# tray icons. This is what lets things like Solaar (Logitech peripheral
+# status) and our sensor-tray applet actually appear in the top bar.
+#
+# Three things go wrong on a stock GNOME desktop:
+#   1. The AppIndicator support extension package isn't installed.
+#   2. The extension is installed but not in the enabled-extensions list.
+#   3. `org.gnome.shell disable-user-extensions` is true — a master
+#      kill-switch that silently disables every user extension.
+#
+# This playbook fixes all three. Activation completes on next GNOME login
+# (Wayland gnome-shell cannot reload extensions in-session).
+#
+# Usage:
+#   ansible-playbook -i hosts ansible/enable-appindicator.yml
+- name: Enable GNOME AppIndicator support
+  hosts: all
+  gather_facts: true
+  roles:
+    - role: gnome_appindicator

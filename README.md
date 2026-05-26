@@ -9,52 +9,44 @@ be reassigned.
 Designed to sit quietly in the panel and use almost nothing — a single Python
 process polling `psutil` once every few seconds.
 
-## Requirements
+## Install
 
-- GNOME with the **AppIndicator and KStatusNotifierItem Support** extension,
-  KDE Plasma, XFCE, MATE, Cinnamon, or any DE that hosts AppIndicators.
-- Python 3.10+
-- `python3-gobject`, `gtk3`, `libappindicator-gtk3` (or
-  `ayatana-appindicator3`).
-- `psutil`.
-
-### Fedora
+The recommended path is the bundled installer; it detects your distro
+family (RHEL / Fedora / CentOS / Alma / Rocky, Debian / Ubuntu / Mint,
+Arch, openSUSE), installs the right system packages, deploys the app to
+`~/.local/share/sensor-tray/`, and registers an autostart entry.
 
 ```sh
-sudo dnf install python3-gobject gtk3 libappindicator-gtk3 \
-  gnome-shell-extension-appindicator python3-psutil
+./install.sh                  # install + autostart
+./install.sh --no-autostart   # install without autostart
+./install.sh --uninstall      # remove
 ```
 
-### Debian / Ubuntu
+For multi-host or repeatable deploys, see [`ansible/`](ansible/README.md) —
+there's a separate playbook for enabling GNOME's AppIndicator tray
+support (the prerequisite that makes any of this visible on stock GNOME).
 
-```sh
-sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-appindicator3-0.1 \
-  python3-psutil
-```
+### Manual install
 
-## Run
+If you'd rather not run the installer:
 
-```sh
-./run.sh
-```
+- Fedora: `sudo dnf install python3-gobject gtk3 libappindicator-gtk3 gnome-shell-extension-appindicator python3-psutil`
+- Debian/Ubuntu: `sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-appindicator3-0.1 python3-psutil gnome-shell-extension-appindicator`
 
-## Autostart (GNOME / freedesktop)
-
-```sh
-mkdir -p ~/.config/autostart
-cp sensor-tray.desktop ~/.config/autostart/
-```
+Then `./run.sh`.
 
 ## Metrics
 
-| Key        | Source                                |
-|------------|---------------------------------------|
-| `cpu_temp` | `psutil.sensors_temperatures()`       |
-| `cpu_load` | `psutil.cpu_percent()`                |
-| `mem_pct`  | `psutil.virtual_memory().percent`     |
-| `disk_pct` | `psutil.disk_usage('/').percent`      |
+| Key            | Source                                | Shown when            |
+|----------------|---------------------------------------|-----------------------|
+| `cpu_temp`     | `psutil.sensors_temperatures()`       | always                |
+| `cpu_load`     | `psutil.cpu_percent()`                | always                |
+| `mem_pct`      | `psutil.virtual_memory().percent`     | always                |
+| `disk_pct`     | `psutil.disk_usage('/').percent`      | always                |
+| `battery_pct`  | `psutil.sensors_battery().percent`    | laptop chassis only   |
 
-A metric reads `—` when the host can't supply it.
+Battery is gated on the SMBIOS chassis type (`/sys/class/dmi/id/chassis_type`)
+so it's hidden on desktops and towers where it'd always read `—`.
 
 ## Config
 

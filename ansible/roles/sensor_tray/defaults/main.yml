@@ -1,0 +1,32 @@
+---
+# Linux user the app will run as.
+target_user: "{{ ansible_user_id }}"
+target_home: "{{ '~' ~ target_user | expanduser }}"
+sensor_tray_app_dir: "{{ target_home }}/.local/share/sensor-tray"
+sensor_tray_autostart: true
+sensor_tray_autostart_dir: "{{ target_home }}/.config/autostart"
+
+# Per-family dependency lists.
+sensor_tray_packages:
+  rhel:
+    - python3-gobject
+    - gtk3
+    - libappindicator-gtk3
+    - python3-psutil
+    - gnome-shell-extension-appindicator
+  debian:
+    - python3-gi
+    - gir1.2-gtk-3.0
+    - gir1.2-appindicator3-0.1
+    - python3-psutil
+    - gnome-shell-extension-appindicator
+  arch:
+    - python-gobject
+    - gtk3
+    - libappindicator-gtk3
+    - python-psutil
+  suse:
+    - python3-gobject
+    - gtk3
+    - libappindicator3-1
+    - python3-psutil

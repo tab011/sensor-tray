@@ -1,0 +1,75 @@
+---
+- name: Determine distro family
+  ansible.builtin.set_fact:
+    sensor_tray_family: >-
+      {{
+        'rhel'   if ansible_facts.os_family in ['RedHat', 'Rocky', 'AlmaLinux'] else
+        'debian' if ansible_facts.os_family == 'Debian' else
+        'arch'   if ansible_facts.os_family == 'Archlinux' else
+        'suse'   if ansible_facts.os_family == 'Suse' else
+        'unknown'
+      }}
+
+- name: Fail on unsupported distro family
+  ansible.builtin.fail:
+    msg: "Unsupported os_family={{ ansible_facts.os_family }}"
+  when: sensor_tray_family == 'unknown'
+
+- name: Install system dependencies
+  become: true
+  ansible.builtin.package:
+    name: "{{ sensor_tray_packages[sensor_tray_family] }}"
+    state: present
+
+- name: Create app directory
+  ansible.builtin.file:
+    path: "{{ sensor_tray_app_dir }}/icons"
+    state: directory
+    owner: "{{ target_user }}"
+    mode: "0755"
+  become: true
+
+- name: Deploy sensor_tray.py
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../sensor_tray.py"
+    dest: "{{ sensor_tray_app_dir }}/sensor_tray.py"
+    owner: "{{ target_user }}"
+    mode: "0755"
+  become: true
+
+- name: Deploy icon set
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ sensor_tray_app_dir }}/icons/{{ item | basename }}"
+    owner: "{{ target_user }}"
+    mode: "0644"
+  become: true
+  with_fileglob:
+    - "{{ playbook_dir }}/../icons/*.svg"
+
+- name: Ensure autostart directory exists
+  ansible.builtin.file:
+    path: "{{ sensor_tray_autostart_dir }}"
+    state: directory
+    owner: "{{ target_user }}"
+    mode: "0755"
+  become: true
+  when: sensor_tray_autostart
+
+- name: Install XDG autostart entry
+  ansible.builtin.copy:
+    dest: "{{ sensor_tray_autostart_dir }}/sensor-tray.desktop"
+    owner: "{{ target_user }}"
+    mode: "0644"
+    content: |
+      [Desktop Entry]
+      Type=Application
+      Name=Sensor Tray
+      Comment=Tiny system-tray applet displaying hardware sensors
+      Exec=python3 {{ sensor_tray_app_dir }}/sensor_tray.py
+      Icon=utilities-system-monitor
+      Categories=Utility;System;Monitor;
+      Terminal=false
+      X-GNOME-Autostart-enabled=true
+  become: true
+  when: sensor_tray_autostart

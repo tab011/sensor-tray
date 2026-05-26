@@ -1,0 +1,13 @@
+---
+# Deploy sensor-tray onto one or more hosts. Installs system dependencies
+# via the distro package manager, drops the app into the target user's
+# ~/.local/share/sensor-tray, and registers an XDG autostart entry.
+#
+# Usage:
+#   ansible-playbook -i hosts ansible/install-sensor-tray.yml \
+#       -e target_user=tbaker
+- name: Install sensor-tray
+  hosts: all
+  gather_facts: true
+  roles:
+    - role: sensor_tray

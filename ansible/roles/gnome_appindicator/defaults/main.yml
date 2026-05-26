@@ -1,0 +1,9 @@
+---
+appindicator_uuid: "appindicatorsupport@rgcjonas.gmail.com"
+
+# Distro packages providing the extension.
+appindicator_packages:
+  rhel:   [gnome-shell-extension-appindicator]
+  debian: [gnome-shell-extension-appindicator]
+  arch:   []   # AUR-only; user installs manually
+  suse:   [gnome-shell-extension-appindicator]

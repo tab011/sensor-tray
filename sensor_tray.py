@@ -32,15 +32,37 @@ DEFAULTS = {"default_metric": "cpu_temp", "poll_interval_sec": 5}
 # value (no thermometer next to a disk percentage).
 ICON_DIR = Path(__file__).resolve().parent / "icons"
 METRIC_ICONS = {
-    "cpu_temp": "sensor-tray-cpu-temp-symbolic",
-    "cpu_load": "sensor-tray-cpu-load-symbolic",
-    "mem_pct":  "sensor-tray-mem-symbolic",
-    "disk_pct": "sensor-tray-disk-symbolic",
+    "cpu_temp":    "sensor-tray-cpu-temp-symbolic",
+    "cpu_load":    "sensor-tray-cpu-load-symbolic",
+    "mem_pct":     "sensor-tray-mem-symbolic",
+    "disk_pct":    "sensor-tray-disk-symbolic",
+    "battery_pct": "sensor-tray-battery-symbolic",
 }
 FALLBACK_ICON = "sensor-tray-cpu-temp-symbolic"
 
 
 # ---------- sensor readers ----------------------------------------------------
+
+# SMBIOS chassis types that count as a laptop / portable / tablet.
+# 3 = Desktop, 4 = Low Profile Desktop, 7 = Tower, etc. are excluded.
+_LAPTOP_CHASSIS = {8, 9, 10, 11, 14, 30, 31, 32}
+
+
+def is_laptop() -> bool:
+    try:
+        raw = Path("/sys/class/dmi/id/chassis_type").read_text().strip()
+        return int(raw) in _LAPTOP_CHASSIS
+    except (OSError, ValueError):
+        return False
+
+
+def _battery_pct() -> float | None:
+    try:
+        b = psutil.sensors_battery()
+    except AttributeError:
+        return None
+    return b.percent if b else None
+
 
 def _first_temp() -> float | None:
     try:
@@ -69,15 +91,29 @@ def read_metric(key: str) -> str:
         return f"{psutil.virtual_memory().percent:.0f}%"
     if key == "disk_pct":
         return f"{psutil.disk_usage('/').percent:.0f}%"
+    if key == "battery_pct":
+        v = _battery_pct()
+        return f"{v:.0f}%" if v is not None else "—"
     return "—"
 
 
-METRICS: list[tuple[str, str]] = [
+_BASE_METRICS: list[tuple[str, str]] = [
     ("cpu_temp", "CPU temperature"),
     ("cpu_load", "CPU load"),
     ("mem_pct", "Memory used"),
     ("disk_pct", "Disk used (/)"),
 ]
+
+
+def available_metrics() -> list[tuple[str, str]]:
+    """Metric list filtered to what makes sense on this host."""
+    metrics = list(_BASE_METRICS)
+    if is_laptop():
+        metrics.append(("battery_pct", "Battery"))
+    return metrics
+
+
+METRICS: list[tuple[str, str]] = available_metrics()
 
 
 # ---------- config ------------------------------------------------------------
@@ -220,6 +256,10 @@ class SummaryWindow(Gtk.Window):
 class SensorTrayApp:
     def __init__(self) -> None:
         self.cfg = load_config()
+        valid_keys = {k for k, _ in METRICS}
+        if self.cfg["default_metric"] not in valid_keys:
+            self.cfg["default_metric"] = DEFAULTS["default_metric"]
+            save_config(self.cfg)
 
         initial_icon = METRIC_ICONS.get(self.cfg["default_metric"], FALLBACK_ICON)
         self.indicator = AppIndicator3.Indicator.new(

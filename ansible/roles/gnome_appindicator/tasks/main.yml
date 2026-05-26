@@ -1,0 +1,58 @@
+---
+- name: Determine distro family
+  ansible.builtin.set_fact:
+    appindicator_family: >-
+      {{
+        'rhel'   if ansible_facts.os_family in ['RedHat', 'Rocky', 'AlmaLinux'] else
+        'debian' if ansible_facts.os_family == 'Debian' else
+        'arch'   if ansible_facts.os_family == 'Archlinux' else
+        'suse'   if ansible_facts.os_family == 'Suse' else
+        'unknown'
+      }}
+
+- name: Install AppIndicator extension package
+  become: true
+  ansible.builtin.package:
+    name: "{{ appindicator_packages[appindicator_family] }}"
+    state: present
+  when:
+    - appindicator_family != 'unknown'
+    - appindicator_packages[appindicator_family] | length > 0
+
+# The two settings below live in dconf, scoped to the desktop user. We run
+# them WITHOUT become so they target the invoking user's session bus.
+
+- name: Disable the master "disable-user-extensions" kill-switch
+  ansible.builtin.command:
+    cmd: gsettings set org.gnome.shell disable-user-extensions false
+  register: r_kill_switch
+  changed_when: r_kill_switch.rc == 0
+  failed_when: r_kill_switch.rc not in [0]
+
+- name: Read current enabled-extensions list
+  ansible.builtin.command:
+    cmd: gsettings get org.gnome.shell enabled-extensions
+  register: r_enabled
+  changed_when: false
+
+- name: Add AppIndicator to enabled-extensions
+  ansible.builtin.command:
+    cmd: >-
+      gsettings set org.gnome.shell enabled-extensions
+      "{{ (r_enabled.stdout | regex_replace(\"^@as \", \"\")
+            | from_yaml + [appindicator_uuid]) | unique | to_json }}"
+  when: appindicator_uuid not in r_enabled.stdout
+
+- name: Try to activate the extension in the running shell
+  ansible.builtin.command:
+    cmd: gnome-extensions enable {{ appindicator_uuid }}
+  register: r_enable
+  changed_when: r_enable.rc == 0
+  failed_when: false
+
+- name: Report activation status
+  ansible.builtin.debug:
+    msg: >
+      AppIndicator support is configured. On Wayland gnome-shell cannot
+      reload extensions in-session — if the icon area still looks empty,
+      log out and back in once to complete activation.
