@@ -47,17 +47,14 @@ cp sensor-tray.desktop ~/.config/autostart/
 
 ## Metrics
 
-| Key            | Source                                |
-|----------------|---------------------------------------|
-| `cpu_temp`     | `psutil.sensors_temperatures()`       |
-| `cpu_load`     | `psutil.cpu_percent()`                |
-| `mem_pct`      | `psutil.virtual_memory().percent`     |
-| `disk_pct`     | `psutil.disk_usage('/').percent`      |
-| `fan_rpm`      | `psutil.sensors_fans()`               |
-| `battery_pct`  | `psutil.sensors_battery().percent`    |
+| Key        | Source                                |
+|------------|---------------------------------------|
+| `cpu_temp` | `psutil.sensors_temperatures()`       |
+| `cpu_load` | `psutil.cpu_percent()`                |
+| `mem_pct`  | `psutil.virtual_memory().percent`     |
+| `disk_pct` | `psutil.disk_usage('/').percent`      |
 
-A metric reads `—` when the host can't supply it (e.g. fan RPM on a desktop
-without controllable fans, battery on a tower).
+A metric reads `—` when the host can't supply it.
 
 ## Config
 

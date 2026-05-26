@@ -32,12 +32,10 @@ DEFAULTS = {"default_metric": "cpu_temp", "poll_interval_sec": 5}
 # value (no thermometer next to a disk percentage).
 ICON_DIR = Path(__file__).resolve().parent / "icons"
 METRIC_ICONS = {
-    "cpu_temp":    "sensor-tray-cpu-temp-symbolic",
-    "cpu_load":    "sensor-tray-cpu-load-symbolic",
-    "mem_pct":     "sensor-tray-mem-symbolic",
-    "disk_pct":    "sensor-tray-disk-symbolic",
-    "fan_rpm":     "sensor-tray-fan-symbolic",
-    "battery_pct": "sensor-tray-battery-symbolic",
+    "cpu_temp": "sensor-tray-cpu-temp-symbolic",
+    "cpu_load": "sensor-tray-cpu-load-symbolic",
+    "mem_pct":  "sensor-tray-mem-symbolic",
+    "disk_pct": "sensor-tray-disk-symbolic",
 }
 FALLBACK_ICON = "sensor-tray-cpu-temp-symbolic"
 
@@ -60,26 +58,6 @@ def _first_temp() -> float | None:
     return None
 
 
-def _first_fan() -> int | None:
-    try:
-        fans = psutil.sensors_fans()
-    except AttributeError:
-        return None
-    for entries in fans.values():
-        for e in entries:
-            if e.current:
-                return int(e.current)
-    return None
-
-
-def _battery_pct() -> float | None:
-    try:
-        b = psutil.sensors_battery()
-    except AttributeError:
-        return None
-    return b.percent if b else None
-
-
 def read_metric(key: str) -> str:
     """Return a short human string for the given metric key, or '—'."""
     if key == "cpu_temp":
@@ -91,12 +69,6 @@ def read_metric(key: str) -> str:
         return f"{psutil.virtual_memory().percent:.0f}%"
     if key == "disk_pct":
         return f"{psutil.disk_usage('/').percent:.0f}%"
-    if key == "fan_rpm":
-        v = _first_fan()
-        return f"{v} rpm" if v is not None else "—"
-    if key == "battery_pct":
-        v = _battery_pct()
-        return f"{v:.0f}%" if v is not None else "—"
     return "—"
 
 
@@ -105,8 +77,6 @@ METRICS: list[tuple[str, str]] = [
     ("cpu_load", "CPU load"),
     ("mem_pct", "Memory used"),
     ("disk_pct", "Disk used (/)"),
-    ("fan_rpm", "Fan speed"),
-    ("battery_pct", "Battery"),
 ]
 
 
