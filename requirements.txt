@@ -1,0 +1,4 @@
+psutil>=5.9
+# GTK3 + AppIndicator3 (or AyatanaAppIndicator3) come from the system:
+#   Fedora:  sudo dnf install python3-gobject gtk3 libappindicator-gtk3
+#   Debian:  sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-appindicator3-0.1

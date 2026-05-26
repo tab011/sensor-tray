@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sensor Tray
+Comment=Tiny system-tray applet displaying hardware sensors
+Exec=python3 %h/vscode/sensor-tray/sensor_tray.py
+Icon=utilities-system-monitor
+Categories=Utility;System;Monitor;
+Terminal=false
+X-GNOME-Autostart-enabled=true
