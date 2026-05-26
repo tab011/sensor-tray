@@ -9,6 +9,18 @@ be reassigned.
 Designed to sit quietly in the panel and use almost nothing — a single Python
 process polling `psutil` once every few seconds.
 
+## Usage
+
+- The tray icon shows the **docked metric** (default: CPU temperature) next
+  to a small symbolic glyph. The glyph automatically matches the metric —
+  thermometer for temperature, chip for load, RAM stick for memory, disk
+  platter for storage, battery for charge — so the iconography never lies.
+- Click the icon, then **Show summary…** from the menu, to raise a small
+  popup listing every available metric. The currently-docked one is bold.
+- Click the **gear** in the upper-right of the popup to flip into settings
+  mode, where you can pick a different metric to dock. Click the gear
+  again to return to the summary. The change persists across restarts.
+
 ## Install
 
 The recommended path is the bundled installer; it detects your distro
@@ -62,6 +74,31 @@ so it's hidden on desktops and towers where it'd always read `—`.
 The file is rewritten whenever you pick a different metric in the settings
 panel.
 
+## Requirements
+
+- A desktop environment that hosts AppIndicators (KDE, XFCE, MATE,
+  Cinnamon, Budgie out of the box; GNOME via the **AppIndicator and
+  KStatusNotifierItem Support** extension).
+- Python 3.10+.
+- `python3-gobject`, `gtk3`, `libappindicator-gtk3` (or
+  `ayatana-appindicator3`), `psutil`. The installer handles these.
+
+### GNOME note
+
+GNOME's top bar doesn't natively host third-party tray icons; that's what
+the AppIndicator extension is for. If your tray appears empty after
+installing, run the dedicated Ansible playbook in
+[`ansible/`](ansible/README.md), which also fixes the
+`disable-user-extensions` master kill-switch that silently disables every
+user extension at once.
+
 ## License
 
-MIT — see `LICENSE`.
+MIT — see [`LICENSE`](LICENSE).
+
+## Contributing
+
+Issues and PRs welcome. The code is one Python file plus a handful of
+hand-drawn 16×16 symbolic SVGs — easy to extend with new metrics (just
+add a reader to `read_metric()`, an entry to `_BASE_METRICS`, and a
+matching icon under `icons/`).
