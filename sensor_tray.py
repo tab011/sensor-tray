@@ -27,10 +27,19 @@ CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / 
 CONFIG_PATH = CONFIG_DIR / "config.json"
 DEFAULTS = {"default_metric": "cpu_temp", "poll_interval_sec": 5}
 
-# Bundled symbolic icon — single-color, recolored by the shell to match the
-# rest of the top-bar iconography.
+# Bundled symbolic icons — single-color, recolored by the shell to match the
+# rest of the top-bar iconography. One per metric so the glyph swaps with the
+# value (no thermometer next to a disk percentage).
 ICON_DIR = Path(__file__).resolve().parent / "icons"
-ICON_NAME = "sensor-tray-symbolic"
+METRIC_ICONS = {
+    "cpu_temp":    "sensor-tray-cpu-temp-symbolic",
+    "cpu_load":    "sensor-tray-cpu-load-symbolic",
+    "mem_pct":     "sensor-tray-mem-symbolic",
+    "disk_pct":    "sensor-tray-disk-symbolic",
+    "fan_rpm":     "sensor-tray-fan-symbolic",
+    "battery_pct": "sensor-tray-battery-symbolic",
+}
+FALLBACK_ICON = "sensor-tray-cpu-temp-symbolic"
 
 
 # ---------- sensor readers ----------------------------------------------------
@@ -242,18 +251,19 @@ class SensorTrayApp:
     def __init__(self) -> None:
         self.cfg = load_config()
 
+        initial_icon = METRIC_ICONS.get(self.cfg["default_metric"], FALLBACK_ICON)
         self.indicator = AppIndicator3.Indicator.new(
             "sensor-tray",
-            ICON_NAME,
+            initial_icon,
             AppIndicator3.IndicatorCategory.HARDWARE,
         )
-        # Point at the bundled symbolic SVG so the shell can recolor it to
+        # Point at the bundled symbolic SVGs so the shell can recolor them to
         # match the rest of the top-bar icons regardless of icon theme.
         try:
             self.indicator.set_icon_theme_path(str(ICON_DIR))
-            self.indicator.set_icon_full(ICON_NAME, "sensor-tray")
         except Exception:
             pass
+        self._current_icon: str | None = None
         self.indicator.set_status(AppIndicator3.IndicatorStatus.ACTIVE)
         self.indicator.set_label("…", "000°C")
 
@@ -288,8 +298,16 @@ class SensorTrayApp:
         return menu
 
     def refresh_label(self) -> None:
-        text = read_metric(self.cfg["default_metric"])
+        key = self.cfg["default_metric"]
+        text = read_metric(key)
         self.indicator.set_label(f" {text}", "000°C")
+        icon = METRIC_ICONS.get(key, FALLBACK_ICON)
+        if icon != self._current_icon:
+            try:
+                self.indicator.set_icon_full(icon, key)
+            except Exception:
+                pass
+            self._current_icon = icon
 
     def _tick(self) -> bool:
         self.refresh_label()

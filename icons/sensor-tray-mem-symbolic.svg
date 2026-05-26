@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <g fill="currentColor">
+    <!-- RAM stick body -->
+    <path d="M1.5 4h13a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-.5.5H13v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1H9v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1H5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1H1.5a.5.5 0 0 1-.5-.5v-6a.5.5 0 0 1 .5-.5zm.5 1.5v4h12v-4z"/>
+    <!-- Chips on the stick -->
+    <rect x="2.75" y="6.25" width="2.25" height="2.5" rx="0.3"/>
+    <rect x="5.5"  y="6.25" width="2.25" height="2.5" rx="0.3"/>
+    <rect x="8.25" y="6.25" width="2.25" height="2.5" rx="0.3"/>
+    <rect x="11"   y="6.25" width="2.25" height="2.5" rx="0.3"/>
+  </g>
+</svg>
